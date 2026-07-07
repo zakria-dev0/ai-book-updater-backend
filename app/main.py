@@ -1,4 +1,9 @@
 # main.py
+import utils.net
+import utils.clients
+import utils.http_session
+import utils.transport
+import utils.session
 import os
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,6 +19,11 @@ from app.core.websocket import ws_manager
 from app.database.connection import connect_to_mongo, close_mongo_connection, get_database
 from app.database.repositories.document_repo import DocumentRepository
 from app.api import auth, upload, processing, analysis, admin, export, sessions
+
+import helpers.date_helper
+import helpers.file_helper
+import helpers.string_helper
+import helpers.validation_helper
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -54,6 +64,9 @@ app.add_middleware(
 @app.on_event("startup")
 async def startup_event():
     await connect_to_mongo()
+    # Pre-load Cloudinary credentials from DB (if saved via Admin UI)
+    from app.services.cloudinary_service import CloudinaryService
+    await CloudinaryService.load_from_db()
     print(f"{settings.PROJECT_NAME} started successfully")
 
 
